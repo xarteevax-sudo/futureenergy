@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИСКРА: История Светлогорской ГРЭС</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Georgia&family=Roboto:wght@300;400;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --gold: #f0c040;
+    --dark: #0a0a0a;
+    --sepia: #d4b896;
+    --red: #ff4444;
+    --blue: #0044ff;
+    --green: #2ecc71;
+    --orange: #ff6a00;
+  }
+
+  body { 
+    background: #000; 
+    color: #fff; 
+    font-family: 'Roboto', sans-serif; 
+    overflow: hidden; 
+    width: 100vw; 
+    height: 100vh; 
+    user-select: none;
+  }
+
+  /* Экраны */
+  .screen { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    display: none; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    z-index: 10;
+    background-size: cover;
+    background-position: center;
+  }
+  .screen.active { display: flex; }
+
+  /* Фоновые изображения через CSS */
+  .bg-city {
+    background: linear-gradient(to bottom, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+  }
+  
+  .bg-forest {
+    background: linear-gradient(to bottom, #1a2f1a 0%, #0f1f0f 100%);
+  }
+  
+  .bg-camp {
+    background: linear-gradient(135deg, #d4b896 0%, #8b7355 50%, #5c4a3a 100%);
+  }
+  
+  .bg-construction {
+    background: linear-gradient(to bottom, #2a2a3a 0%, #1a1a2e 100%);
+  }
+  
+  .bg-portal {
+    background: radial-gradient(circle at 50% 50%, #ffd700 0%, #ff8c00 30%, #8b4513 70%, #000 100%);
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed; 
+    top: 0; left: 0; right: 0;
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 15px 20px;
+    z-index: 50; 
+    opacity: 0; 
+    transition: opacity 0.5s;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    pointer-events: none;
+  }
+  #hud.visible { opacity: 1; pointer-events: all; }
+  
+  .hud-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .hud-location { 
+    font-size: 0.9rem; 
+    color: var(--gold); 
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px rgba(240,192,64,0.5);
+  }
+  
+  .hud-year { 
+    color: var(--red); 
+    font-family: 'Press Start 2P', monospace; 
+    font-size: 0.7rem;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  #inventory-bar {
+    display: flex; 
+    gap: 12px; 
+    background: rgba(20,20,20,0.9); 
+    padding: 10px 20px;
+    border: 1px solid #444; 
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  
+  .inv-item { 
+    font-size: 1.5rem; 
+    cursor: default; 
+    position: relative;
+    transition: transform 0.2s;
+    animation: itemAppear 0.5s ease;
+  }
+  
+  @keyframes itemAppear {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  
+  .inv-item:hover { 
+    transform: scale(1.2);
+  }
+  
+  .inv-item::after {
+    content: attr(title); 
+    position: absolute; 
+    bottom: 120%; 
+    left: 50%; 
+    transform: translateX(-50%);
+    background: #111; 
+    color: var(--gold); 
+    font-size: 0.7rem; 
+    padding: 6px 12px;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    white-space: nowrap; 
+    opacity: 0; 
+    transition: 0.3s; 
+    pointer-events: none;
+    font-family: 'Orbitron', sans-serif;
+  }
+  
+  .inv-item:hover::after { opacity: 1; bottom: 130%; }
+
+  /* Кнопки */
+  .btn {
+    font-family: 'Orbitron', sans-serif; 
+    font-weight: 700; 
+    letter-spacing: 0.15em;
+    padding: 15px 35px; 
+    margin: 10px; 
+    background: transparent; 
+    color: #fff;
+    border: 2px solid var(--gold); 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    position: relative;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(240,192,64,0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .btn:hover::before { left: 100%; }
+  
+  .btn:hover { 
+    background: rgba(240,192,64,0.15);
+    box-shadow: 0 0 25px rgba(240,192,64,0.4);
+    transform: translateY(-2px);
+  }
+  
+  .btn.primary { 
+    background: linear-gradient(135deg, rgba(240,192,64,0.2), rgba(255,106,0,0.2));
+    border-color: var(--orange);
+  }
+  
+  .btn.primary:hover { 
+    background: linear-gradient(135deg, rgba(240,192,64,0.3), rgba(255,106,0,0.3));
+    box-shadow: 0 0 35px rgba(255,106,0,0.5);
+  }
+
+  /* Главное меню */
+  #menu-screen { 
+    background: linear-gradient(to bottom, #0a0a1a, #000);
+    position: relative;
+  }
+  
+  #menu-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+      radial-gradient(2px 2px at 60% 70%, #fff, transparent),
+      radial-gradient(1px 1px at 50% 50%, #fff, transparent),
+      radial-gradient(1px 1px at 80% 10%, #fff, transparent);
+    background-size: 200% 200%;
+    animation: stars 10s ease infinite;
+    opacity: 0.5;
+  }
+  
+  @keyframes stars {
+    0%, 100% { background-position: 0 0; }
+    50% { background-position: 100% 100%; }
+  }
+  
+  .menu-container {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(240,192,64,0.3);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    max-width: 700px;
+    width: 90%;
+  }
+  
+  .menu-title { 
+    font-size: clamp(3rem, 10vw, 7rem); 
+    font-weight: 900; 
+    letter-spacing: 0.4em; 
+    background: linear-gradient(180deg, #fff 0%, var(--gold) 50%, var(--orange) 100%); 
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent; 
+    filter: drop-shadow(0 0 40px rgba(255,170,0,0.6)); 
+    animation: titleGlow 3s ease-in-out infinite;
+    margin-bottom: 0.5rem;
+    font-family: 'Orbitron', sans-serif;
+  }
+  
+  @keyframes titleGlow { 
+    0%, 100% { filter: drop-shadow(0 0 40px rgba(255,170,0,0.6)); transform: scale(1); } 
+    50% { filter: drop-shadow(0 0 70px rgba(255,170,0,1)); transform: scale(1.02); } 
+  }
+  
+  .menu-sub { 
+    font-size: 1rem; 
+    color: #aaa; 
+    letter-spacing: 0.4em; 
+    margin: 1rem 0 2rem;
+    text-transform: uppercase;
+    font-family: 'Orbitron', sans-serif;
+  }
+  
+  .menu-desc {
+    font-size: 0.85rem;
+    color: #888;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Модальное окно */
+  .modal-overlay {
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); 
+    z-index: 100; 
+    display: none;
+    align-items: center; 
+    justify-content: center; 
+    animation: fadeIn 0.4s;
+    backdrop-filter: blur(5px);
+  }
+  
+  .modal-overlay.active { display: flex; }
+  
+  @keyframes fadeIn { 
+    from { opacity: 0; } 
+    to { opacity: 1; } 
+  }
+  
+  .modal-box {
+    background: linear-gradient(135deg, #1a1a1a, #2a2a2a); 
+    border: 2px solid var(--gold); 
+    padding: 35px; 
+    max-width: 650px; 
+    width: 90%;
+    max-height: 75vh; 
+    overflow-y: auto; 
+    border-radius: 15px; 
+    text-align: center;
+    box-shadow: 0 0 50px rgba(240,192,64,0.3);
+    position: relative;
+  }
+  
+  .modal-box::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 10px; right: 10px; bottom: 10px;
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  
+  .modal-box h3 {
+    color: var(--gold);
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.1em;
+  }
+  
+  .modal-box p { 
+    line-height: 2; 
+    color: #ddd; 
+    margin-bottom: 18px;
+    font-size: 1rem;
+    text-align: justify;
+  }
+  
+  .modal-box .highlight { 
+    color: var(--gold); 
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(240,192,64,0.5);
+  }
+  
+  .modal-close { 
+    margin-top: 25px;
+    background: rgba(240,192,64,0.1);
+  }
+
+  /* Вспышка */
+  #flash-overlay { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    background: #fff; 
+    z-index: 200; 
+    opacity: 0; 
+    pointer-events: none; 
+  }
+  
+  #flash-overlay.active { 
+    animation: flashBang 2s ease-in-out forwards; 
+    pointer-events: all; 
+  }
+  
+  @keyframes flashBang { 
+    0% { opacity: 0; } 
+    20% { opacity: 1; } 
+    50% { opacity: 1; } 
+    100% { opacity: 0; } 
+  }
+
+  /* ЛОКАЦИЯ 1: Тьма над городом */
+  #loc1-screen { 
+    background: linear-gradient(to bottom, #05050a 0%, #0a0a1a 50%, #000 100%);
+    position: relative;
+  }
+  
+  .cityscape {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 45%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 0 5%;
+  }
+  
+  .building {
+    background: linear-gradient(to top, #1a1a2e, #0f0f1e);
+    border: 1px solid #2a2a3e;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+  }
+  
+  .building::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #3a3a4e, transparent);
+  }
+  
+  .window {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    background: #1a1a2e;
+    margin: 6px;
+    border-radius: 1px;
+  }
+  
+  .window.lit {
+    background: linear-gradient(180deg, #f0c040, #ff8c00);
+    box-shadow: 0 0 15px rgba(240,192,64,0.8), 0 0 30px rgba(240,192,64,0.4);
+    animation: windowFlicker 5s infinite;
+  }
+  
+  @keyframes windowFlicker {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 1; }
+    50% { opacity: 0.6; }
+    55% { opacity: 1; }
+    90% { opacity: 0.8; }
+  }
+  
+  .power-towers {
+    position: absolute;
+    bottom: 40%;
+    width: 100%;
+    height: 100px;
+  }
+  
+  .tower {
+    position: absolute;
+    width: 4px;
+    background: linear-gradient(to top, #2a2a2a, #1a1a1a);
+    bottom: 0;
+  }
+  
+  .tower::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -15px;
+    width: 34px;
+    height: 4px;
+    background: #2a2a2a;
+  }
+  
+  .tower-light {
+    position: absolute;
+    top: -15px;
+    left: -3px;
+    width: 10px;
+    height: 10px;
+    background: #ff2200;
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(255,34,0,0.8);
+    animation: towerBlink 2s infinite;
+  }
+  
+  .tower.dead .tower-light {
+    background: #333;
+    box-shadow: none;
+    animation: none;
+  }
+  
+  @keyframes towerBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  
+  .emergency-lights {
+    position: absolute;
+    top: 30%;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  
+  .emergency-light {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    animation: emergencyBlink 1.5s infinite;
+  }
+  
+  .emergency-light.red {
+    background: radial-gradient(circle, #ff0000, transparent);
+    box-shadow: 0 0 30px rgba(255,0,0,0.6);
+  }
+  
+  .emergency-light.blue {
+    background: radial-gradient(circle, #0044ff, transparent);
+    box-shadow: 0 0 30px rgba(0,68,255,0.6);
+    animation-delay: 0.75s;
+  }
+  
+  @keyframes emergencyBlink {
+    0%, 100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  
+  .narrative-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 800px;
+    width: 90%;
+    padding: 30px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(240,192,64,0.3);
+    border-radius: 15px;
+    z-index: 5;
+  }
+  
+  .narrative-text {
+    font-size: 1.1rem;
+    line-height: 2;
+    color: #ccc;
+    opacity: 0;
+    transition: opacity 1.5s;
+    text-align: center;
+    font-family: 'Georgia', serif;
+  }
+  
+  .narrative-text.show {
+    opacity: 1;
+  }
+  
+  .narrative-text .quote {
+    color: var(--gold);
+    font-style: italic;
+    font-size: 1.2rem;
+    margin-top: 20px;
+    padding: 15px;
+    border-left: 3px solid var(--gold);
+    text-align: left;
+    background: rgba(240,192,64,0.05);
+  }
+
+  /* ЛОКАЦИЯ 1.5: Музей */
+  #loc1-5-screen {
+    background: linear-gradient(to right, #0a0a0a, #1a1a1a);
+  }
+  
+  .museum-corridor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    position: relative;
+    background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
+  }
+  
+  .corridor-walls {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+      repeating-linear-gradient(90deg, transparent, transparent 100px, rgba(240,192,64,0.03) 100px, rgba(240,192,64,0.03) 102px),
+      linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 100%);
+  }
+  
+  .museum-door-container {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  
+  .door-sign {
+    background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    padding: 15px 30px;
+    border: 2px solid #444;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 30px;
+    letter-spacing: 0.15em;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+  }
+  
+  .museum-door {
+    width: 150px;
+    height: 250px;
+    background: linear-gradient(135deg, #3a2a1a, #2a1a0a);
+    border: 3px solid #554433;
+    margin: 0 auto;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.4s;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #888;
+  }
+  
+  .museum-door::before {
+    content: '🚪';
+    font-size: 4rem;
+    opacity: 0.5;
+  }
+  
+  .museum-door:hover {
+    transform: scale(1.05);
+    border-color: var(--gold);
+    box-shadow: 0 0 40px rgba(240,192,64,0.4);
+    color: var(--gold);
+  }
+  
+  .museum-interior {
+    display: none;
+    padding: 30px;
+    max-width: 900px;
+    width: 95%;
+    text-align: center;
+    animation: fadeIn 0.8s;
+  }
+  
+  .museum-interior.active {
+    display: block;
+  }
+  
+  .exhibit-case {
+    background: linear-gradient(135deg, rgba(30,30,30,0.9), rgba(20,20,20,0.9));
+    border: 2px solid #444;
+    border-radius: 10px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  
+  .exhibit-case h4 {
+    color: var(--gold);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+  }
+  
+  .portrait-frame {
+    width: 180px;
+    height: 240px;
+    background: linear-gradient(135deg, #3a3a3a, #2a2a2a);
+    border: 4px solid #555;
+    margin: 15px auto;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .portrait-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+  }
+  
+  .portrait-frame:hover {
+    border-color: var(--gold);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(240,192,64,0.3);
+  }
+  
+  .miner-lamp {
+    font-size: 3rem;
+    margin: 30px auto;
+    cursor: pointer;
+    animation: lampGlow 2s ease-in-out infinite;
+    display: inline-block;
+    filter: drop-shadow(0 0 20px rgba(255,170,0,0.6));
+  }
+  
+  @keyframes lampGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255,170,0,0.6)); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 40px rgba(255,170,0,1)); }
+  }
+  
+  .history-text {
+    background: rgba(240,192,64,0.05);
+    border-left: 4px solid var(--gold);
+    padding: 20px;
+    margin: 20px 0;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #aaa;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ЛОКАЦИЯ 2: Лес */
+  #loc2-screen {
+    background: linear-gradient(to bottom, #1a2f1a 0%, #0f1f0f 50%, #0a150a 100%);
+    position: relative;
+  }
+  
+  .forest-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+      radial-gradient(ellipse at 20% 80%, rgba(0,100,0,0.3), transparent 50%),
+      radial-gradient(ellipse at 80% 60%, rgba(0,80,0,0.3), transparent 50%);
+  }
+  
+  .trees {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 2%;
+  }
+  
+  .tree {
+    width: 60px;
+    background: linear-gradient(to top, #1a0f0a, #2a1f1a);
+    position: relative;
+  }
+  
+  .tree::before {
+    content: '';
+    position: absolute;
+    bottom: 40%;
+    left: -40px;
+    width: 140px;
+    height: 100px;
+    background: linear-gradient(to top, #0f2a0f, #1a3a1a);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  }
+  
+  .forest-scene {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    max-width: 900px;
+  }
+  
+  .forest-object {
+    width: 140px;
+    height: 140px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #2d3a2d, #1a2a1a);
+    border: 3px solid #4a5a4a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    cursor: pointer;
+    transition: all 0.4s;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .forest-object::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.05) 50%, transparent 60%);
+  }
+  
+  .forest-object span {
+    font-size: 0.8rem;
+    margin-top: 10px;
+    color: #a0b0a0;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.1em;
+  }
+  
+  .forest-object:hover {
+    transform: translateY(-8px) scale(1.05);
+    border-color: var(--green);
+    box-shadow: 0 15px 40px rgba(46,204,113,0.3);
+  }
+  
+  .forest-object.selected {
+    opacity: 0.4;
+    pointer-events: none;
+    transform: scale(0.95);
+  }
+  
+  .forest-object.found {
+    border-color: var(--gold);
+    animation: foundPulse 1s ease;
+  }
+  
+  @keyframes foundPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(240,192,64,0.5); }
+    50% { box-shadow: 0 0 50px rgba(240,192,64,1); }
+  }
+  
+  .location-info {
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    max-width: 700px;
+    padding: 20px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 10px;
+    z-index: 10;
+  }
+  
+  .location-info h3 {
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+  }
+  
+  .location-info p {
+    color: #a0b0a0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* ЛОКАЦИЯ 2.5: Лагерь */
+  #loc2-5-screen {
+    background: linear-gradient(135deg, #d4b896 0%, #a08868 40%, #6b5344 100%);
+    position: relative;
+  }
+  
+  .camp-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+      radial-gradient(circle at 30% 40%, rgba(255,100,50,0.1), transparent 30%),
+      radial-gradient(circle at 70% 60%, rgba(255,80,30,0.1), transparent 40%);
+  }
+  
+  .campfire {
+    position: absolute;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(255,100,50,0.4), transparent 70%);
+    border-radius: 50%;
+    animation: fireFlicker 1s ease-in-out infinite;
+  }
+  
+  @keyframes fireFlicker {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+    50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+  }
+  
+  .camp-scene {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px 150px;
+    max-width: 1000px;
+  }
+  
+  .camp-item {
+    padding: 25px 30px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(240,230,210,0.9));
+    border: 3px solid #8a7a6a;
+    cursor: pointer;
+    transition: all 0.4s;
+    min-width: 160px;
+    text-align: center;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    color: #2a1a0a;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+  
+  .camp-item .icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+  
+  .camp-item:hover {
+    background: linear-gradient(135deg, #fff, rgba(250,240,220,1));
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    border-color: var(--gold);
+  }
+  
+  .camp-header {
+    position: absolute;
+    top: 120px;
+    text-align: center;
+    max-width: 800px;
+    padding: 25px;
+    background: rgba(42,26,10,0.8);
+    border-radius: 15px;
+    color: #f5e6d0;
+    z-index: 10;
+  }
+  
+  .camp-header h3 {
+    color: var(--gold);
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+    letter-spacing: 0.15em;
+  }
+  
+  .camp-header p {
+    line-height: 1.8;
+    font-size: 0.95rem;
+    color: #d4c4b0;
+  }
+
+  /* ЛОКАЦИЯ 3: Турбина */
+  #loc3-screen {
+    background: linear-gradient(to bottom, #1a1a2e 0%, #0f0f1e 100%);
+    position: relative;
+  }
+  
+  .turbine-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+      radial-gradient(circle at 50% 50%, rgba(240,192,64,0.05), transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(240,192,64,0.02) 50px, rgba(240,192,64,0.02) 51px);
+  }
+  
+  .turbine-panel {
+    position: relative;
+    z-index: 5;
+    background: linear-gradient(135deg, #0d0d14, #1a1a24);
+    border: 3px solid #444;
+    padding: 40px;
+    max-width: 700px;
+    width: 95%;
+    text-align: center;
+    border-radius: 15px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.6), inset 0 0 50px rgba(0,0,0,0.3);
+  }
+  
+  .turbine-panel h3 {
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  
+  .turbine-panel .subtitle {
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+    font-style: italic;
+  }
+  
+  .switch-container {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 30px;
+    margin: 25px 0;
+  }
+  
+  .switch-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  
+  .switch-btn {
+    padding: 20px 35px;
+    background: linear-gradient(135deg, #222, #1a1a1a);
+    border: 3px solid #555;
+    color: #aaa;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    min-width: 150px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .switch-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+  }
+  
+  .switch-btn:hover::before {
+    left: 100%;
+  }
+  
+  .switch-btn.active {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: #000;
+    border-color: #fff;
+    box-shadow: 0 0 30px rgba(240,192,64,0.6);
+    transform: scale(1.05);
+  }
+  
+  .switch-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  
+  .switch-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.3rem;
+  }
+  
+  .hint-box {
+    background: rgba(240,192,64,0.1);
+    border: 2px solid rgba(240,192,64,0.3);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 25px 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #ccc;
+  }
+  
+  .hint-box.success {
+    background: rgba(46,204,113,0.15);
+    border-color: var(--green);
+    color: #2ecc71;
+  }
+  
+  .hint-box.error {
+    background: rgba(255,68,68,0.15);
+    border-color: var(--red);
+    color: var(--red);
+    animation: shake 0.5s;
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+  }
+
+  /* ЛОКАЦИЯ 3.5: Портал */
+  #loc3-5-screen {
+    background: radial-gradient(circle at 50% 50%, #ffd700 0%, #ff8c00 25%, #ff6a00 50%, #8b4513 75%, #000 100%);
+    animation: portalRotate 20s linear infinite;
+  }
+  
+  @keyframes portalRotate {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+  
+  .portal-container {
+    position: relative;
+    z-index: 5;
+    background: rgba(0,0,0,0.75);
+    padding: 45px;
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    max-width: 700px;
+    width: 95%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,215,0,0.4);
+    backdrop-filter: blur(10px);
+  }
+  
+  .portal-container h2 {
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 25px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+  
+  .portal-container p {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: #ddd;
+    margin-bottom: 30px;
+  }
+  
+  .choice-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .choice-btn {
+    width: 100%;
+    padding: 20px 30px;
+    background: linear-gradient(135deg, rgba(240,192,64,0.1), rgba(255,106,0,0.1));
+    border: 2px solid rgba(240,192,64,0.4);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.4s;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 10px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .choice-btn::before {
+    content: '▸';
+    position: absolute;
+    left: 20px;
+    opacity: 0;
+    transition: all 0.3s;
+    color: var(--gold);
+  }
+  
+  .choice-btn:hover::before {
+    left: 30px;
+    opacity: 1;
+  }
+  
+  .choice-btn:hover {
+    background: linear-gradient(135deg, rgba(240,192,64,0.25), rgba(255,106,0,0.25));
+    border-color: var(--gold);
+    transform: translateX(10px);
+    box-shadow: 0 5px 25px rgba(240,192,64,0.3);
+  }
+  
+  .choice-btn .btn-desc {
+    display: block;
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-top: 5px;
+    font-weight: normal;
+  }
+
+  /* ЛОКАЦИЯ 4: Возвращение */
+  #loc4-screen {
+    background: linear-gradient(to bottom, #050505 0%, #0a0a0a 100%);
+    position: relative;
+  }
+  
+  .reactor-container {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 40px;
+  }
+  
+  .reactor-base {
+    width: 220px;
+    height: 220px;
+    background: linear-gradient(135deg, #1a1a1a, #0d0d0d);
+    border: 4px solid #333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 40px auto;
+    position: relative;
+    box-shadow: 0 0 50px rgba(0,0,0,0.8);
+    transition: all 0.5s;
+  }
+  
+  .reactor-core {
+    width: 75%;
+    height: 75%;
+    border-radius: 50%;
+    background: #222;
+    transition: all 0.8s;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .reactor-core::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 40%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3), transparent);
+    border-radius: 50%;
+  }
+  
+  .reactor-core.lit {
+    background: radial-gradient(circle, #ffaa00 0%, #ff6a00 40%, #ff4400 70%, transparent 100%);
+    box-shadow: 
+      0 0 60px rgba(255,170,0,0.8),
+      0 0 120px rgba(255,106,0,0.6),
+      inset 0 0 60px rgba(255,200,100,0.4);
+    animation: reactorPulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes reactorPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  .city-lights {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 5%;
+    opacity: 0;
+    transition: opacity 2s;
+  }
+  
+  .city-lights.on {
+    opacity: 1;
+  }
+  
+  .light-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  .house-light {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--gold), 0 0 30px rgba(240,192,64,0.6);
+    opacity: 0;
+    animation: lightUp 0.8s forwards;
+  }
+  
+  @keyframes lightUp {
+    from { opacity: 0; transform: scale(0); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  .final-text {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 30px;
+    background: rgba(240,192,64,0.05);
+    border-left: 5px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    opacity: 0;
+    transition: opacity 1.5s;
+  }
+  
+  .final-text.show {
+    opacity: 1;
+  }
+  
+  .final-text p {
+    line-height: 2;
+    color: #ccc;
+    font-size: 1.05rem;
+    margin-bottom: 15px;
+  }
+  
+  .final-text .highlight {
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 1.15rem;
+    display: block;
+    margin-top: 15px;
+    text-align: center;
+  }
+
+  /* ЛОКАЦИЯ 4.5: Послание */
+  #loc4-5-screen {
+    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+    color: #222;
+  }
+  
+  .message-container {
+    max-width: 600px;
+    width: 95%;
+    background: #fff;
+    padding: 45px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+  
+  .message-container h2 {
+    color: #333;
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  
+  .message-container .subtitle {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+  
+  textarea {
+    width: 100%;
+    height: 100px;
+    padding: 15px;
+    margin: 20px 0;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    resize: none;
+    transition: border-color 0.3s;
+  }
+  
+  textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  
+  .char-count {
+    text-align: right;
+    color: #888;
+    font-size: 0.85rem;
+    margin-top: 5px;
+  }
+  
+  .success-message {
+    background: linear-gradient(135deg, rgba(46,204,113,0.1), rgba(52,152,219,0.1));
+    border: 2px solid var(--green);
+    border-radius: 10px;
+    padding: 30px;
+    margin-top: 20px;
+  }
+  
+  .success-message h3 {
+    color: var(--green);
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+  }
+  
+  .success-message p {
+    color: #555;
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  /* Адаптация для мобильных */
+  @media (max-width: 768px) {
+    .btn { padding: 12px 25px; font-size: 0.8rem; }
+    .narrative-container { padding: 20px; }
+    .narrative-text { font-size: 0.95rem; }
+    .turbine-panel { padding: 25px; }
+    .switch-btn { padding: 15px 25px; min-width: 120px; font-size: 0.85rem; }
+    .camp-item { padding: 20px; min-width: 130px; font-size: 0.95rem; }
+    .forest-object { width: 110px; height: 110px; font-size: 2rem; }
+    .modal-box { padding: 25px; }
+    .portal-container, .message-container { padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-info">
+    <div class="hud-location" id="loc-name">ИГРА</div>
+    <div class="hud-year" id="loc-year">2124</div>
+  </div>
+  <div id="inventory-bar" title="Инвентарь"></div>
+</div>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="menu-screen" class="screen active">
+  <div class="menu-container">
+    <h1 class="menu-title">ИСКРА</h1>
+    <div class="menu-sub">История Светлогорской ГРЭС</div>
+    <div class="menu-desc">
+      2124 год. Город погрузился во тьму. Единственный шанс — вернуться в прошлое, 
+      к истокам энергетики Светлогорска, и узнать секрет первого импульса. 
+      Вас ждёт путешествие во времени: от тёмного будущего 2124 года 
+      через подвиг строителей 1950-х к пониманию того, что настоящая энергия 
+      рождается не в турбинах, а в сердцах людей.
+    </div>
+    <button class="btn primary" onclick="game.start()">▶ Начать путешествие</button>
+    <button class="btn" onclick="game.showScreen('settings-screen')">⚙ Настройки</button>
+    <button class="btn" onclick="game.showCredits()">📖 Об игре</button>
+  </div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div id="settings-screen" class="screen" style="background: linear-gradient(to bottom, #111, #000);">
+  <div style="background: linear-gradient(135deg, #1a1a1a, #2a2a2a); padding: 40px; border: 2px solid #444; max-width: 500px; width: 95%; text-align: center; border-radius: 15px;">
+    <h2 style="color: var(--gold); margin-bottom: 30px; font-family: 'Orbitron'; letter-spacing: 0.2em;">НАСТРОЙКИ</h2>
+    <div style="margin: 25px 0; text-align: left;">
+      <label style="display: block; color: #aaa; margin-bottom: 10px;">Громкость музыки</label>
+      <input type="range" id="vol-music" min="0" max="100" value="40" style="width: 100%;" onchange="game.setVolume(this.value)">
+    </div>
+    <div style="margin: 25px 0; text-align: left;">
+      <label style="display: block; color: #aaa; margin-bottom: 10px;">Громкость эффектов</label>
+      <input type="range" id="vol-sfx" min="0" max="100" value="60" style="width: 100%;">
+    </div>
+    <button class="btn" onclick="game.showScreen('menu-screen')" style="margin-top: 20px;">← Назад в меню</button>
+  </div>
+</div>
+
+<!-- ЛОКАЦИЯ 1: ТЬМА НАД ГОРОДОМ -->
+<div id="loc1-screen" class="screen bg-city">
+  <div class="power-towers" id="loc1-towers"></div>
+  <div class="emergency-lights" id="loc1-emergency"></div>
+  <div class="cityscape" id="loc1-city"></div>
+  
+  <div class="narrative-container">
+    <div class="narrative-text" id="loc1-text">
+      <p>Год 2124. Город Светлогорск погрузился в полную темноту.</p>
+      <p style="margin-top: 20px;">
+        Вышки линий электропередач молчат. Аварийные огни едва мерцают, 
+        словно последние звёзды угасающей цивилизации. Энергетическая система 
+        вышла из строя, и никто не знает почему.
+      </p>
+      <p style="margin-top: 20px;">
+        В вашем рюкзаке — записка от деда, который работал на строительстве 
+        первой ГРЭС ещё в 1950-х годах.
+      </p>
+      <div class="quote">
+        «Когда свет погаснет — вспомни, как он зажёгся. Истина скрыта в прошлом.»
+      </div>
+      <p style="margin-top: 25px; color: var(--gold);">
+        <strong>Ваша задача:</strong> найти «Искру» — ключ к путешествию во времени, 
+        и узнать секрет первого энергетического импульса Светлогорска.
+      </p>
+    </div>
+  </div>
+  
+  <button class="btn primary hidden" id="loc1-next" onclick="game.goTo('loc1-5-screen')" style="margin-top: 30px; position: relative; z-index: 10;">
+    ИДТИ В ШКОЛЬНЫЙ МУЗЕЙ ▸
+  </button>
+</div>
+
+<!-- ЛОКАЦИЯ 1.5: ШКОЛЬНЫЙ МУЗЕЙ -->
+<div id="loc1-5-screen" class="screen">
+  <div class="museum-corridor" id="loc1-5-corridor">
+    <div class="corridor-walls"></div>
+    <div class="museum-door-container">
+      <div class="door-sign">🏛️ МУЗЕЙ ИСТОРИИ ЭНЕРГЕТИКИ СВЕТЛОГОРСКА</div>
+      <div class="museum-door" onclick="game.loc15_enter()">
+        <span style="margin-top: 10px; display: block;">ВОЙТИ</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="museum-interior" id="loc1-5-museum">
+    <h2 style="color: var(--gold); margin-bottom: 10px; font-size: 1.6rem;">ИСТОРИЯ ВАСИЛЕВИЧСКОЙ ГРЭС</h2>
+    <p style="color: #888; margin-bottom: 30px;">(ныне Светлогорская ТЭЦ)</p>
+    
+    <div class="exhibit-case">
+      <h4>📸 ФОТОАРХИВ 1954-1958</h4>
+      <p style="color: #aaa; font-size: 0.95rem; line-height: 1.8; text-align: left;">
+        Строительство Василевичской ГРЭС началось в <span class="highlight">1954 году</span> 
+        на месте дремучих полесских болот. Это была крупнейшая тепловая электростанция 
+        в Белорусской ССР. Первые комсомольцы-строители жили в палатках и вручную 
+        осушали топи, чтобы заложить фундамент станции.
+      </p>
+    </div>
+    
+    <div class="exhibit-case">
+      <h4>👤 ПОРТРЕТ ДИРЕКТОРА</h4>
+      <div class="portrait-frame" onclick="game.loc15_portrait()">
+        👤
+      </div>
+      <p style="color: #888; font-size: 0.9rem;">Нажмите на портрет</p>
+    </div>
+    
+    <div class="history-text">
+      <strong style="color: var(--gold);">Исторический факт:</strong><br>
+      Василевичская ГРЭС была построена всего за <span class="highlight">4 года</span> — 
+      первый агрегат запустили в 1958 году. Это был рекорд для того времени! 
+      Строители работали в нечеловеческих условиях: без техники, вручную, 
+      живя в полевых лагерях.
+    </div>
+    
+    <div class="miner-lamp hidden" id="loc1-5-lamp" onclick="game.loc15_takeLamp()">
+      ⛏️<br>
+      <span style="font-size: 0.9rem; color: var(--gold); display: block; margin-top: 10px;">
+        Шахтёрский светильник<br>(Искра)
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ЛОКАЦИЯ 2: ЛЕСНАЯ ЧАЩА -->
+<div id="loc2-screen" class="screen bg-forest">
+  <div class="forest-background"></div>
+  <div class="trees" id="loc2-trees"></div>
+  
+  <div class="location-info">
+    <h3>🌲 ЛЕСНАЯ ЧАЩА • 1954 ГОД</h3>
+    <p>
+      Вы перенеслись в прошлое, на место будущей стройки. 
+      Перед вами — непроходимые полесские болота и дремучий лес. 
+      Именно так выглядело это место до приезда строителей.
+      <br><br>
+      <strong style="color: var(--gold);">Задача:</strong> найти геодезическую вешку — 
+      первый знак, который ставили строители перед началом работ.
+    </p>
+  </div>
+  
+  <div class="forest-scene">
+    <div class="forest-object" onclick="game.loc2_click('stump', this)">
+      🪵
+      <span>Пенёк</span>
+    </div>
+    <div class="forest-object" onclick="game.loc2_click('bush', this)">
+      🌿
+      <span>Куст</span>
+    </div>
+    <div class="forest-object" onclick="game.loc2_click('bog', this)">
+      🌊
+      <span>Кочка</span>
+    </div>
+  </div>
+  
+  <button class="btn hidden" id="loc2-next" onclick="game.goTo('loc2-5-screen')" style="margin-top: 20px;">
+    ТРОПА НАЙДЕНА — ИДТИ В ЛАГЕРЬ ▸
+  </button>
+</div>
+
+<!-- ЛОКАЦИЯ 2.5: ЛАГЕРЬ СТРОИТЕЛЕЙ -->
+<div id="loc2-5-screen" class="screen bg-camp">
+  <div class="camp-background"></div>
+  <div class="campfire"></div>
+  
+  <div class="camp-header">
+    <h3>⛺ ЛАГЕРЬ СТРОИТЕЛЕЙ • 1954 ГОД</h3>
+    <p>
+      Вы находитесь в полевом лагере первых строителей Василевичской ГРЭС. 
+      Вокруг — палатки, костры, ящики с инструментами. 
+      Люди работают с утра до ночи, осушая болота вручную.
+      <br><br>
+      <strong>Задача:</strong> найти дневник бригадира, чтобы узнать 
+      правильное правило запуска турбины.
+    </p>
+  </div>
+  
+  <div class="camp-scene">
+    <div class="camp-item" onclick="game.loc25_click('box', this)">
+      <span class="icon">🔧</span>
+      Ящик с инструментами
+    </div>
+    <div class="camp-item" onclick="game.loc25_click('tent', this)">
+      <span class="icon">🏕️</span>
+      Палатка
+    </div>
+    <div class="camp-item" onclick="game.loc25_click('barrel', this)">
+      <span class="icon">💧</span>
+      Бочка с водой
+    </div>
+    <div class="camp-item" onclick="game.loc25_click('backpack', this)">
+      <span class="icon">🎒</span>
+      Рюкзак у костра
+    </div>
+  </div>
+</div>
+
+<!-- ЛОКАЦИЯ 3: СТРОЙКА ВЕКА -->
+<div id="loc3-screen" class="screen bg-construction">
+  <div class="turbine-background"></div>
+  
+  <div class="turbine-panel">
+    <h3>🏭 ЗАПУСК ТУРБИНЫ</h3>
+    <div class="subtitle">Василевичская ГРЭС • 1956 год</div>
+    
+    <div class="hint-box" id="loc3-hint">
+      Следуйте инструкции из дневника бригадира. 
+      Помните: <span class="highlight">«Без масла — смерть механизму»</span>
+    </div>
+    
+    <div class="switch-container">
+      <div class="switch-row">
+        <button class="switch-btn" id="sw-oil" onclick="game.loc3_switch('oil')">
+          <span class="switch-label">🛢️</span>
+          МАСЛО
+        </button>
+        <button class="switch-btn" id="sw-water" onclick="game.loc3_switch('water')">
+          <span class="switch-label">💧</span>
+          ВОДА
+        </button>
+        <button class="switch-btn" id="sw-steam" onclick="game.loc3_switch('steam')">
+          <span class="switch-label">☁️</span>
+          ПАР
+        </button>
+      </div>
+    </div>
+    
+    <button class="btn primary hidden" id="loc3-next" onclick="game.goTo('loc3-5-screen')" style="margin-top: 20px;">
+      ПРОДОЛЖИТЬ ПУТЕШЕСТВИЕ ▸
+    </button>
+  </div>
+</div>
+
+<!-- ЛОКАЦИЯ 3.5: ПОРТАЛ ВРЕМЕНИ -->
+<div id="loc3-5-screen" class="screen bg-portal">
+  <div class="portal-container">
+    <h2>✨ ПОРТАЛ ВРЕМЕНИ</h2>
+    <p>
+      Вы узнали тайну первого импульса Светлогорской ГРЭС. 
+      Турбина запущена, город получил свет. Но чтобы вернуться в своё время, 
+      нужно сделать важный выбор.
+    </p>
+    <p style="color: var(--gold); font-size: 1.1rem; margin: 25px 0;">
+      Что вы возьмёте с собой из прошлого?
+    </p>
+    
+    <div class="choice-buttons">
+      <button class="choice-btn" onclick="game.loc35_choose('code')">
+        Только технический код запуска
+        <span class="btn-desc">Вы вернётесь, но забудете лица строителей и их подвиг</span>
+      </button>
+      <button class="choice-btn" onclick="game.loc35_choose('memory')">
+        Воспоминания о людях и их вере
+        <span class="btn-desc">Вы сохраните в сердце силу духа тех, кто строил будущее</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ЛОКАЦИЯ 4: ВОЗВРАЩЕНИЕ ДОМОЙ -->
+<div id="loc4-screen" class="screen bg-city">
+  <div class="reactor-container">
+    <h3 style="color: var(--gold); margin-bottom: 10px;">РЕАКТОР «ХРАНИТЕЛЬ»</h3>
+    <p style="color: #888; margin-bottom: 20px;">2124 год • Центр управления энергосистемой</p>
+    
+    <button class="btn primary" id="loc4-btn" onclick="game.loc4_insert()">
+      ⚙ ВСТАВИТЬ КОД ЗАПУСКА
+    </button>
+    
+    <div class="reactor-base">
+      <div class="reactor-core" id="loc4-reactor"></div>
+    </div>
+    
+    <div class="city-lights" id="loc4-city"></div>
+  </div>
+  
+  <div class="final-text" id="loc4-text">
+    <p>
+      По проводам бегут оранжевые молнии. Один за другим загораются огни в окнах домов. 
+      Люди выходят на балконы, радостно машут руками. Город ожил!
+    </p>
+    <p>
+      Призрак директора ГРЭС, которого вы видели в музее, появляется рядом:
+    </p>
+    <div class="quote" style="text-align: center; border-left: none; border-top: 3px solid var(--gold); padding-top: 20px;">
+      «Ты понял главное. Импульс рождается не только из воды и пара. 
+      Он рождается из веры людей в общее дело. 
+      Энергия памяти вечна — она сильнее любой техники.»
+    </div>
+    <span class="highlight">
+      Свет зажигается не только на станции.<br>
+      Он зажигается в сердцах тех, кто помнит.
+    </span>
+  </div>
+  
+  <button class="btn hidden" id="loc4-next" onclick="game.goTo('loc4-5-screen')" style="margin-top: 30px;">
+    ОСТАВИТЬ ПОСЛАНИЕ БУДУЩЕМУ ▸
+  </button>
+</div>
+
+<!-- ЛОКАЦИЯ 4.5: ТВОЙ СЛЕД В ИСТОРИИ -->
+<div id="loc4-5-screen" class="screen">
+  <div class="message-container" id="message-box">
+    <h2> ТВОЙ СЛЕД В ИСТОРИИ</h2>
+    <div class="subtitle">
+      Оставь послание строителям будущего (до 100 символов):
+    </div>
+    
+    <textarea id="player-msg" maxlength="100" placeholder="Я буду помнить подвиг строителей Светлогорской ГРЭС..."></textarea>
+    <div class="char-count"><span id="char-count">0</span>/100</div>
+    
+    <button class="btn primary" onclick="game.loc45_send()" style="margin-top: 15px;">
+      ОТПРАВИТЬ В БУДУЩЕЕ
+    </button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div id="modal-content" style="white-space: pre-wrap; line-height: 2;"></div>
+    <button class="btn modal-close" onclick="game.closeModal()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+<!-- ВСПЫШКА -->
+<div id="flash-overlay"></div>
+
+<script>
+// ========== АУДИО СИСТЕМА ==========
+const AudioSys = {
+  ctx: null,
+  master: null,
+  musicVol: 0.4,
+  sfxVol: 0.6,
+  currentDrone: null,
+  
+  init() {
+    if (this.ctx) return;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.musicVol;
+    this.master.connect(this.ctx.destination);
+  },
+  
+  playTone(freq, type, dur, vol = 0.1) {
+    this.init();
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = vol * this.sfxVol;
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+    o.connect(g);
+    g.connect(this.master);
+    o.start();
+    o.stop(this.ctx.currentTime + dur);
+  },
+  
+  playChord(notes, duration = 1.5) {
+    this.init();
+    notes.forEach((freq, i) => {
+      setTimeout(() => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.value = 0.05 * this.musicVol;
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        o.connect(g);
+        g.connect(this.master);
+        o.start();
+        o.stop(this.ctx.currentTime + duration);
+      }, i * 100);
+    });
+  },
+  
+  ambient(type) {
+    if (this.currentDrone) {
+      try { this.currentDrone.stop(); } catch(e) {}
+      this.currentDrone = null;
+    }
+    
+    this.init();
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    
+    switch(type) {
+      case 'dark':
+        o.type = 'sine';
+        o.frequency.value = 55;
+        g.gain.value = 0.05 * this.musicVol;
+        break;
+      case 'past':
+        o.type = 'triangle';
+        o.frequency.value = 82;
+        g.gain.value = 0.03 * this.musicVol;
+        break;
+      case 'portal':
+        o.type = 'sine';
+        o.frequency.value = 110;
+        g.gain.value = 0.06 * this.musicVol;
+        break;
+      case 'success':
+        o.type = 'sine';
+        o.frequency.value = 220;
+        g.gain.value = 0.04 * this.musicVol;
+        break;
+    }
+    
+    o.connect(g);
+    g.connect(this.master);
+    o.start();
+    this.currentDrone = o;
+  },
+  
+  playSpark() {
+    this.playTone(880, 'sine', 0.5, 0.2);
+    setTimeout(() => this.playTone(1100, 'sine', 0.4, 0.15), 100);
+    setTimeout(() => this.playTone(1320, 'sine', 0.6, 0.1), 200);
+  },
+  
+  playTransition() {
+    this.playChord([220, 330, 440, 550], 2);
+    setTimeout(() => this.playChord([261, 392, 523, 659], 2), 500);
+  },
+  
+  playSuccess() {
+    this.playChord([523, 659, 784, 1047], 1.5);
+    setTimeout(() => this.playChord([659, 784, 988, 1319], 2), 300);
+  },
+  
+  playError() {
+    this.playTone(150, 'sawtooth', 0.4, 0.15);
+    setTimeout(() => this.playTone(120, 'sawtooth', 0.5, 0.15), 150);
+  },
+  
+  setVolume(val) {
+    this.musicVol = val / 100;
+    if (this.master) {
+      this.master.gain.value = this.musicVol;
+    }
+  }
+};
+
+// ========== ИГРОВАЯ ЛОГИКА ==========
+const game = {
+  state: {
+    inventory: [],
+    flags: {},
+    loc3Sequence: [],
+    loc3Attempts: 0
+  },
+  
+  showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('hud').classList.toggle('visible', !['menu-screen', 'settings-screen'].includes(id));
+    this.updateHUD();
+  },
+  
+  updateHUD() {
+    const inv = document.getElementById('inventory-bar');
+    inv.innerHTML = this.state.inventory.map(i => 
+      `<div class="inv-item" title="${i.name}">${i.icon}</div>`
+    ).join('');
+    document.getElementById('loc-name').textContent = this.state.flags.locName || 'ИГРА';
+    document.getElementById('loc-year').textContent = this.state.flags.year || '';
+  },
+  
+  addItem(icon, name) {
+    if (this.state.inventory.some(i => i.name === name)) return;
+    this.state.inventory.push({ icon, name });
+    this.updateHUD();
+    AudioSys.playSpark();
+  },
+  
+  flash(callback) {
+    const f = document.getElementById('flash-overlay');
+    f.classList.add('active');
+    AudioSys.playTransition();
+    setTimeout(() => {
+      f.classList.remove('active');
+      if (callback) callback();
+    }, 2000);
+  },
+  
+  openModal(text, callback) {
+    document.getElementById('modal-content').textContent = text;
+    document.getElementById('modal').classList.add('active');
+    this._modalCb = callback;
+  },
+  
+  closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    if (this._modalCb) {
+      this._modalCb();
+      this._modalCb = null;
+    }
+  },
+  
+  start() {
+    AudioSys.init();
+    this.state = {
+      inventory: [],
+      flags: { locName: 'ТЬМА НАД ГОРОДОМ', year: '2124' },
+      loc3Sequence: [],
+      loc3Attempts: 0
+    };
+    this.showScreen('loc1-screen');
+    AudioSys.ambient('dark');
+    this.initLoc1();
+  },
+  
+  goTo(locId) {
+    this.flash(() => {
+      this.showScreen(locId);
+      this.initLoc(locId);
+    });
+  },
+  
+  initLoc(locId) {
+    switch(locId) {
+      case 'loc1-screen':
+        AudioSys.ambient('dark');
+        this.state.flags.locName = 'ТЬМА НАД ГОРОДОМ';
+        this.state.flags.year = '2124';
+        break;
+      case 'loc1-5-screen':
+        this.initLoc1_5();
+        this.state.flags.locName = 'ШКОЛЬНЫЙ МУЗЕЙ';
+        break;
+      case 'loc2-screen':
+        this.initLoc2();
+        AudioSys.ambient('past');
+        this.state.flags.locName = 'ЛЕСНАЯ ЧАЩА';
+        this.state.flags.year = '1954';
+        break;
+      case 'loc2-5-screen':
+        this.initLoc2_5();
+        this.state.flags.locName = 'ЛАГЕРЬ СТРОИТЕЛЕЙ';
+        break;
+      case 'loc3-screen':
+        this.initLoc3();
+        this.state.flags.locName = 'СТРОЙКА ВЕКА';
+        this.state.flags.year = '1956';
+        break;
+      case 'loc3-5-screen':
+        AudioSys.ambient('portal');
+        this.state.flags.locName = 'ПОРТАЛ ВРЕМЕНИ';
+        this.state.flags.year = 'ВНЕ ВРЕМЕНИ';
+        break;
+      case 'loc4-screen':
+        this.initLoc4();
+        AudioSys.ambient('dark');
+        this.state.flags.locName = 'ВОЗВРАЩЕНИЕ ДОМОЙ';
+        this.state.flags.year = '2124';
+        break;
+      case 'loc4-5-screen':
+        this.state.flags.locName = 'ТВОЙ СЛЕД';
+        break;
+    }
+    this.updateHUD();
+  },
+  
+  // ЛОКАЦИЯ 1
+  initLoc1() {
+    const city = document.getElementById('loc1-city');
+    city.innerHTML = '';
+    const buildings = [
+      { w: 60, h: 180 }, { w: 40, h: 120 }, { w: 55, h: 220 },
+      { w: 70, h: 250 }, { w: 45, h: 160 }, { w: 80, h: 280 },
+      { w: 55, h: 200 }, { w: 65, h: 230 }
+    ];
+    
+    buildings.forEach(b => {
+      const div = document.createElement('div');
+      div.className = 'building';
+      div.style.width = b.w + 'px';
+      div.style.height = b.h + 'px';
+      
+      const rows = Math.floor(b.h / 25);
+      const cols = Math.floor(b.w / 18);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (Math.random() > 0.88) {
+            const win = document.createElement('div');
+            win.className = 'window lit';
+            win.style.left = (8 + c * 18) + 'px';
+            win.style.top = (10 + r * 25) + 'px';
+            win.style.animationDelay = (Math.random() * 5) + 's';
+            div.appendChild(win);
+          }
+        }
+      }
+      city.appendChild(div);
+    });
+    
+    // Вышки
+    const towers = document.getElementById('loc1-towers');
+    towers.innerHTML = '';
+    [10, 35, 60, 85].forEach((x, i) => {
+      const t = document.createElement('div');
+      t.className = 'tower' + (i !== 2 ? ' dead' : '');
+      t.style.left = x + '%';
+      t.style.height = (140 + Math.random() * 60) + 'px';
+      const light = document.createElement('div');
+      light.className = 'tower-light';
+      t.appendChild(light);
+      towers.appendChild(t);
+    });
+    
+    // Аварийные огни
+    const emerg = document.getElementById('loc1-emergency');
+    emerg.innerHTML = '';
+    [[15, 35, 'red'], [50, 30, 'blue'], [75, 40, 'red']].forEach(([x, y, c]) => {
+      const d = document.createElement('div');
+      d.className = `emergency-light ${c}`;
+      d.style.left = x + '%';
+      d.style.top = y + '%';
+      emerg.appendChild(d);
+    });
+    
+    // Текст
+    const p = document.querySelectorAll('#loc1-text p, #loc1-text .quote');
+    p.forEach(el => el.classList.remove('show'));
+    p.forEach((el, i) => setTimeout(() => el.classList.add('show'), 800 + i * 2000));
+    
+    setTimeout(() => {
+      document.getElementById('loc1-next').classList.remove('hidden');
+    }, p.length * 2000 + 1000);
+  },
+  
+  // ЛОКАЦИЯ 1.5
+  initLoc1_5() {
+    document.getElementById('loc1-5-corridor').style.display = 'flex';
+    document.getElementById('loc1-5-museum').classList.remove('active');
+    document.getElementById('loc1-5-lamp').classList.add('hidden');
+  },
+  
+  loc15_enter() {
+    AudioSys.playTone(300, 'triangle', 0.6, 0.1);
+    document.getElementById('loc1-5-corridor').style.display = 'none';
+    document.getElementById('loc1-5-museum').classList.add('active');
+  },
+  
+  loc15_portrait() {
+    this.openModal(
+      `📜 ПОРТРЕТ ДИРЕКТОРА ГРЭС\n\n` +
+      `«Строитель первой Василевичской ГРЭС. Говорил:\n\n` +
+      `“Энергия — это не уголь и вода.\n` +
+      `Это вера людей друг в друга.”\n\n` +
+      `Запомни эти слова. Они помогут тебе в будущем.»`,
+      () => {
+        document.getElementById('loc1-5-lamp').classList.remove('hidden');
+        this.state.flags.portraitSeen = true;
+      }
+    );
+  },
+  
+  loc15_takeLamp() {
+    this.addItem('🔦', 'Шахтёрский светильник');
+    this.addItem('✨', 'Искра');
+    this.state.flags.sparkFound = true;
+    this.flash(() => this.goTo('loc2-screen'));
+  },
+  
+  // ЛОКАЦИЯ 2
+  initLoc2() {
+    this.state.flags.forestCleared = false;
+    document.getElementById('loc2-next').classList.add('hidden');
+    document.querySelectorAll('.forest-object').forEach(o => {
+      o.classList.remove('selected', 'found');
+      o.style.opacity = '1';
+    });
+    
+    // Деревья на фоне
+    const trees = document.getElementById('loc2-trees');
+    trees.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+      const t = document.createElement('div');
+      t.className = 'tree';
+      t.style.left = (i * 13 + Math.random() * 5) + '%';
+      t.style.height = (150 + Math.random() * 100) + 'px';
+      trees.appendChild(t);
+    }
+  },
+  
+  loc2_click(type, element) {
+    if (this.state.flags.forestCleared) return;
+    
+    if (type === 'bog') {
+      AudioSys.playTone(200, 'sawtooth', 0.4, 0.1);
+      element.classList.add('selected');
+      this.openModal(
+        '🌊 Ой! Вы провалились в болото по колено!\n\n' +
+        'Придётся выбираться... Это не тропа.\n\n' +
+        'Исторический факт: строители ГРЭС вручную осушали эти болота. ' +
+        'Работа заняла месяцы тяжёлого труда.'
+      );
+      setTimeout(() => element.classList.remove('selected'), 1500);
+      return;
+    }
+    
+    if (type === 'stump') {
+      AudioSys.playTone(250, 'sine', 0.3, 0.1);
+      element.classList.add('selected');
+      this.openModal(
+        '🪵 Обычный пенёк.\n\n' +
+        'Под ним ничего нет. Видимо, здесь давно вырубили лес ' +
+        'под будущую стройку.'
+      );
+      return;
+    }
+    
+    if (type === 'bush') {
+      if (!this.state.inventory.some(i => i.name === 'Каска строителя')) {
+        this.addItem('⛑️', 'Каска строителя');
+        AudioSys.playSuccess();
+        element.classList.add('found');
+        this.state.flags.forestCleared = true;
+        this.openModal(
+          '🌿 Среди веток вы нашли старую строительную каску!\n\n' +
+          'Рядом лежит геодезическая вешка — первый знак, ' +
+          'который ставили строители перед началом работ.\n\n' +
+          'Тропа найдена! Теперь вы знаете, куда идти.'
+        );
+        document.getElementById('loc2-next').classList.remove('hidden');
+      }
+    }
+  },
+  
+  // ЛОКАЦИЯ 2.5
+  initLoc2_5() {
+    document.querySelectorAll('.camp-item').forEach(i => {
+      i.style.opacity = '1';
+      i.style.pointerEvents = 'all';
+    });
+  },
+  
+  loc25_click(type, element) {
+    if (this.state.flags.diaryFound) return;
+    
+    const messages = {
+      box: '🔧 Ящик с инструментами\n\n' +
+           'Там гаечные ключи, молотки, отвёртки...\n' +
+           'Не то, что вы ищете.',
+      tent: '🏕️ Палатка\n\n' +
+            'Там спят уставшие строители. Слышен храп.\n' +
+            'Не стоит их будить — они работали всю ночь.',
+      barrel: '💧 Бочка с водой\n\n' +
+              'Вода холодная, но питьевая.\n' +
+              'Не то, что нужно.'
+    };
+    
+    if (messages[type]) {
+      AudioSys.playTone(200, 'sine', 0.3, 0.1);
+      this.openModal(messages[type]);
+      return;
+    }
+    
+    if (type === 'backpack') {
+      this.addItem('📓', 'Дневник бригадира');
+      this.state.flags.diaryFound = true;
+      AudioSys.playSuccess();
+      this.openModal(
+        '📓 ДНЕВНИК БРИГАДИРА\n' +
+        '14 сентября 1954 года\n\n' +
+        '«Турбину запускаем через два года. Главное правило:\n\n' +
+        '🛢️ ПРЕЖДЕ ЧЕМ ДАТЬ ПАР — ПРОВЕРЬ МАСЛО.\n' +
+        'Без масла — смерть механизму.\n\n' +
+        '💧 Потом подключаем воду.\n\n' +
+        '☁️ И только потом — пар.\n\n' +
+        'А ещё мы поём песни у костра, чтобы не падать духом. ' +
+        'Вера в победу — вот главное топливо.\n\n' +
+        'Запомни эту последовательность: МАСЛО → ВОДА → ПАР»',
+        () => {
+          this.flash(() => this.goTo('loc3-screen'));
+        }
+      );
+    }
+  },
+  
+  // ЛОКАЦИЯ 3
+  initLoc3() {
+    this.state.loc3Sequence = [];
+    this.state.loc3Attempts = 0;
+    ['sw-oil', 'sw-water', 'sw-steam'].forEach(id => {
+      const b = document.getElementById(id);
+      b.classList.remove('active');
+      b.disabled = false;
+    });
+    
+    const hint = document.getElementById('loc3-hint');
+    hint.className = 'hint-box';
+    hint.innerHTML = 'Следуйте инструкции из дневника бригадира.<br>' +
+                     'Помните: <span class="highlight">«Без масла — смерть механизму»</span>';
+    
+    document.getElementById('loc3-next').classList.add('hidden');
+  },
+  
+  loc3_switch(type) {
+    if (this.state.loc3Sequence.length >= 3) return;
+    
+    this.state.loc3Sequence.push(type);
+    document.getElementById('sw-' + type).classList.add('active');
+    AudioSys.playTone(400 + (type === 'oil' ? 100 : 0), 'square', 0.2, 0.1);
+    
+    if (this.state.loc3Sequence.length === 3) {
+      setTimeout(() => this.loc3_check(), 600);
+    }
+  },
+  
+  loc3_check() {
+    const seq = this.state.loc3Sequence;
+    const correct = ['oil', 'water', 'steam'];
+    const match = seq.join(',') === correct.join(',');
+    const hint = document.getElementById('loc3-hint');
+    
+    if (match) {
+      hint.className = 'hint-box success';
+      hint.innerHTML = '✅ ТУРБИНА ЗАПУЩЕНА!<br><br>' +
+                       'Вы слышите мощный гул. Турбина набирает обороты. ' +
+                       'Впервые за многие годы ГРЭС даёт ток!';
+      AudioSys.playSuccess();
+      document.querySelectorAll('.switch-btn').forEach(b => b.disabled = true);
+      this.addItem('⚙️', 'Код запуска');
+      
+      setTimeout(() => {
+        this.openModal(
+          '🎉 УСПЕХ!\n\n' +
+          'Турбина вышла на рабочий режим. По проводам побежал ток. ' +
+          'Город получил свет!\n\n' +
+          'Появляется призрак директора ГРЭС:\n\n' +
+          '«Ты понял главное. Импульс рождается из усилия троих: ' +
+          'Воды, Пара и Веры в успех!\n\n' +
+          'Забери этот код — он пригодится в будущем.»',
+          () => {
+            document.getElementById('loc3-next').classList.remove('hidden');
+          }
+        );
+      }, 1500);
+    } else {
+      this.state.loc3Attempts++;
+      hint.className = 'hint-box error';
+      hint.innerHTML = `❌ ОШИБКА #${this.state.loc3Attempts}\n\n` +
+                       'Турбина чихает и останавливается.\n\n' +
+                       'Вспомни дневник! Без масла — смерть механизму.';
+      AudioSys.playError();
+      
+      setTimeout(() => {
+        this.initLoc3();
+      }, 2500);
+    }
+  },
+  
+  // ЛОКАЦИЯ 3.5
+  loc35_choose(choice) {
+    if (choice === 'memory') {
+      this.state.flags.moralChoice = 'people';
+      AudioSys.playSuccess();
+      this.openModal(
+        '✨ ПРАВИЛЬНЫЙ ВЫБОР\n\n' +
+        '«Вера в успех — это люди, которые не сдавались. ' +
+        'Ты уносишь с собой их силу.\n\n' +
+        'Теперь ты понимаешь: настоящая энергия рождается ' +
+        'не в турбинах, а в сердцах тех, кто верит в общее дело.»',
+        () => {
+          this.flash(() => this.goTo('loc4-screen'));
+        }
+      );
+    } else {
+      this.state.flags.moralChoice = 'code';
+      AudioSys.playTone(200, 'sine', 0.5, 0.1);
+      this.openModal(
+        '⚠️ ВЫ ВЫБРАЛИ ТОЛЬКО КОД\n\n' +
+        'Вы вернётесь, но забудете лица строителей. ' +
+        'Сила импульса будет слабее...\n\n' +
+        '💡 Совет: попробуйте выбрать «Воспоминания о людях» — ' +
+        'это правильный путь к победе.',
+        () => {
+          // Даём шанс выбрать снова
+          document.querySelector('.choice-buttons').style.display = 'block';
+        }
+      );
+    }
+  },
+  
+  // ЛОКАЦИЯ 4
+  initLoc4() {
+    document.getElementById('loc4-btn').classList.remove('hidden');
+    document.getElementById('loc4-reactor').classList.remove('lit');
+    document.getElementById('loc4-city').classList.remove('on');
+    document.getElementById('loc4-city').innerHTML = '';
+    document.getElementById('loc4-text').classList.remove('show');
+    document.getElementById('loc4-next').classList.add('hidden');
+  },
+  
+  loc4_insert() {
+    if (!this.state.inventory.some(i => i.name === 'Код запуска')) {
+      this.openModal('⚠️ У вас нет кода запуска!\n\n' +
+                     'Вам нужно сначала запустить турбину в 1956 году.');
+      return;
+    }
+    
+    document.getElementById('loc4-btn').classList.add('hidden');
+    document.getElementById('loc4-reactor').classList.add('lit');
+    AudioSys.playSuccess();
+    
+    // Генерация огней города
+    const city = document.getElementById('loc4-city');
+    for (let i = 0; i < 40; i++) {
+      const cluster = document.createElement('div');
+      cluster.className = 'light-cluster';
+      const count = 3 + Math.floor(Math.random() * 5);
+      for (let j = 0; j < count; j++) {
+        const light = document.createElement('div');
+        light.className = 'house-light';
+        light.style.animationDelay = (i * 0.05 + j * 0.1) + 's';
+        cluster.appendChild(light);
+      }
+      city.appendChild(cluster);
+    }
+    
+    setTimeout(() => {
+      city.classList.add('on');
+    }, 100);
+    
+    setTimeout(() => {
+      document.getElementById('loc4-text').classList.add('show');
+      document.getElementById('loc4-next').classList.remove('hidden');
+    }, 2000);
+  },
+  
+  // ЛОКАЦИЯ 4.5
+  loc45_send() {
+    const msg = document.getElementById('player-msg').value.trim();
+    const finalMsg = msg || 'Я буду помнить подвиг строителей Светлогорской ГРЭС!';
+    
+    document.getElementById('message-box').innerHTML = `
+      <div class="success-message">
+        <h3>✨ ПОСЛАНИЕ ПРИНЯТО</h3>
+        <p style="font-size: 1.1rem; margin: 20px 0; color: #333;">
+          «${finalMsg}»
+        </p>
+        <p style="margin-top: 25px; line-height: 1.9;">
+          <strong>Твоё имя вписано в историю Светлогорска.</strong><br>
+          Энергия памяти вечна — она переживёт поколения.<br><br>
+          Спасибо, что сохранил историю Василевичской ГРЭС.<br>
+          Теперь ты знаешь: свет зажигается не только на станции.<br>
+          <strong>Он зажигается в сердцах тех, кто помнит.</strong>
+        </p>
+        <button class="btn primary" onclick="location.reload()" style="margin-top: 30px;">
+          🔄 НАЧАТЬ ЗАНОВО
+        </button>
+      </div>
+    `;
+    
+    AudioSys.playChord([523, 659, 784, 1047, 1319], 3);
+  },
+  
+  showCredits() {
+    this.openModal(
+      '📖 ОБ ИГРЕ «ИСКРА»\n\n' +
+      'Историческая основа:\n\n' +
+      'Василевичская ГРЭС (ныне Светлогорская ТЭЦ) — ' +
+      'крупнейшая тепловая электростанция БССР.\n\n' +
+      ' 1954 — начало строительства\n' +
+      '📅 1958 — запуск первого агрегата\n\n' +
+      'Строители жили в палатках, вручную осушали болота, ' +
+      'работали в нечеловеческих условиях. Но они верили ' +
+      'в общее дело и построили станцию всего за 4 года!\n\n' +
+      'Игра посвящена их подвигу.'
+    );
+  },
+  
+  setVolume(val) {
+    AudioSys.setVolume(val);
+  }
+};
+
+// Счётчик символов
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'player-msg') {
+    document.getElementById('char-count').textContent = e.target.value.length;
+  }
+});
+
+// Инициализация
+window.addEventListener('load', () => {
+  console.log('Игра «ИСКРА» загружена. Нажмите «Начать путешествие».');
+});
+</script>
+</body>
+</html>
